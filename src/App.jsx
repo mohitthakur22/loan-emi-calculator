@@ -42,6 +42,7 @@ function App() {
       : annualRate > 100 ? 'Interest rate cannot exceed 100%.' : '',
     tenure: tenure.trim() === '' || !Number.isFinite(tenureValue) || tenureValue <= 0
       ? 'Enter a tenure greater than 0.'
+      : !Number.isInteger(months) ? 'Tenure must result in a whole number of monthly payments.'
       : months > 600 ? 'Tenure cannot exceed 50 years.' : '',
   };
 
