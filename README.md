@@ -5,6 +5,7 @@ A responsive loan EMI calculator built with React, Vite and CSS. It estimates mo
 ## Features
 
 - Calculates monthly EMI using the standard reducing-balance EMI formula.
+- Updates the estimate as loan details change.
 - Supports loan tenure in years or months.
 - Handles a 0% interest rate.
 - Validates empty, non-positive and out-of-range inputs.
