@@ -26,7 +26,6 @@ function App() {
   const [rate, setRate] = useState('10');
   const [tenure, setTenure] = useState('5');
   const [tenureUnit, setTenureUnit] = useState('years');
-  const [submitted, setSubmitted] = useState(true);
 
   const principal = Number(amount);
   const annualRate = Number(rate);
@@ -49,7 +48,7 @@ function App() {
   const hasErrors = Object.values(errors).some(Boolean);
 
   const result = useMemo(() => {
-    if (hasErrors || !submitted) return null;
+    if (hasErrors) return null;
     const emi = calculateEmi(principal, annualRate, months);
     const totalPayment = emi * months;
     return {
@@ -59,24 +58,13 @@ function App() {
       principalShare: (principal / totalPayment) * 100,
       interestShare: ((totalPayment - principal) / totalPayment) * 100,
     };
-  }, [principal, annualRate, months, hasErrors, submitted]);
-
-  function handleCalculate(event) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
+  }, [principal, annualRate, months, hasErrors]);
 
   function handleReset() {
     setAmount('');
     setRate('');
     setTenure('');
     setTenureUnit('years');
-    setSubmitted(false);
-  }
-
-  function updateValue(setter, value) {
-    setter(value);
-    setSubmitted(true);
   }
 
   return (
@@ -96,7 +84,7 @@ function App() {
       </section>
 
       <section className="calculator-layout" aria-label="Loan EMI calculator">
-        <form className="input-card" onSubmit={handleCalculate} noValidate>
+        <div className="input-card">
           <div className="card-heading">
             <div>
               <h2>Loan details</h2>
@@ -107,51 +95,55 @@ function App() {
 
           <div className="field-group">
             <label htmlFor="amount">Loan amount</label>
-            <div className={`input-wrap ${errors.amount && submitted ? 'has-error' : ''}`}>
+            <div className={`input-wrap ${errors.amount ? 'has-error' : ''}`}>
               <span className="input-prefix"><IndianRupee size={17} /></span>
               <input id="amount" type="number" min="1" max="1000000000" step="1000"
-                placeholder="e.g. 500000" value={amount}
-                onChange={(event) => updateValue(setAmount, event.target.value)} />
+                placeholder="e.g. 500000" value={amount} aria-invalid={Boolean(errors.amount)}
+                aria-describedby={errors.amount ? 'amount-error' : undefined}
+                onChange={(event) => setAmount(event.target.value)} />
             </div>
-            {errors.amount && submitted && <span className="error-text">{errors.amount}</span>}
+            {errors.amount && <span id="amount-error" className="error-text">{errors.amount}</span>}
             <div className="range-labels"><span>₹1</span><span>₹1,00,00,00,000</span></div>
           </div>
 
           <div className="field-group">
             <label htmlFor="rate">Interest rate <span className="label-hint">per annum</span></label>
-            <div className={`input-wrap ${errors.rate && submitted ? 'has-error' : ''}`}>
+            <div className={`input-wrap ${errors.rate ? 'has-error' : ''}`}>
               <input id="rate" type="number" min="0" max="100" step="0.1"
-                placeholder="e.g. 10" value={rate}
-                onChange={(event) => updateValue(setRate, event.target.value)} />
+                placeholder="e.g. 10" value={rate} aria-invalid={Boolean(errors.rate)}
+                aria-describedby={errors.rate ? 'rate-error' : undefined}
+                onChange={(event) => setRate(event.target.value)} />
               <span className="input-suffix"><Percent size={17} /></span>
             </div>
-            {errors.rate && submitted && <span className="error-text">{errors.rate}</span>}
+            {errors.rate && <span id="rate-error" className="error-text">{errors.rate}</span>}
           </div>
 
           <div className="field-group">
             <label htmlFor="tenure">Loan tenure</label>
-            <div className={`input-wrap tenure-wrap ${errors.tenure && submitted ? 'has-error' : ''}`}>
+            <div className={`input-wrap tenure-wrap ${errors.tenure ? 'has-error' : ''}`}>
               <span className="input-prefix"><CalendarDays size={17} /></span>
               <input id="tenure" type="number" min="1" max={tenureUnit === 'years' ? 50 : 600}
-                step="1" placeholder="e.g. 5" value={tenure}
-                onChange={(event) => updateValue(setTenure, event.target.value)} />
+                step="1" placeholder="e.g. 5" value={tenure} aria-invalid={Boolean(errors.tenure)}
+                aria-describedby={errors.tenure ? 'tenure-error' : undefined}
+                onChange={(event) => setTenure(event.target.value)} />
               <select aria-label="Tenure unit" value={tenureUnit}
-                onChange={(event) => updateValue(setTenureUnit, event.target.value)}>
+                aria-invalid={Boolean(errors.tenure)}
+                aria-describedby={errors.tenure ? 'tenure-error' : undefined}
+                onChange={(event) => setTenureUnit(event.target.value)}>
                 <option value="years">Years</option>
                 <option value="months">Months</option>
               </select>
             </div>
-            {errors.tenure && submitted && <span className="error-text">{errors.tenure}</span>}
+            {errors.tenure && <span id="tenure-error" className="error-text">{errors.tenure}</span>}
             <span className="field-helper">Maximum tenure: 50 years (600 months)</span>
           </div>
 
           <div className="form-actions">
-            <button className="calculate-button" type="submit">Calculate EMI <span>→</span></button>
             <button className="reset-button" type="button" onClick={handleReset} aria-label="Reset calculator">
               <RotateCcw size={16} /> Reset
             </button>
           </div>
-        </form>
+        </div>
 
         <section className="result-card" aria-live="polite">
           <div className="result-top">
@@ -201,7 +193,7 @@ function App() {
           {!result && (
             <div className="empty-result">
               <div className="empty-icon"><Info size={18} /></div>
-              <p>Enter valid loan details and select <strong>Calculate EMI</strong> to see your estimate.</p>
+              <p>Enter valid loan details to see your estimate.</p>
             </div>
           )}
           <p className="disclaimer">This calculator provides an estimate for planning purposes. Your lender may use different terms, fees or rounding methods.</p>
